@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نظام السلامة – مكتب كركوك</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b2430;--mu:#667085;--bd:#e3e6eb;--pr:#0b6b4f;--prt:#fff;--rd:#c62828;--rdb:#fdecea;--am:#b26a00;--amb:#fff4e0;--gn:#1b7f3b;--gnb:#e7f6ec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151b;--card:#19212a;--tx:#e8edf2;--mu:#9aa6b2;--bd:#2a3541;--pr:#2bb58a;--prt:#06231a;--rd:#ff8a80;--rdb:#3a1d1b;--am:#ffc266;--amb:#3a2b12;--gn:#6fd38c;--gnb:#173222}}
+:root[data-theme="dark"]{--bg:#10151b;--card:#19212a;--tx:#e8edf2;--mu:#9aa6b2;--bd:#2a3541;--pr:#2bb58a;--prt:#06231a;--rd:#ff8a80;--rdb:#3a1d1b;--am:#ffc266;--amb:#3a2b12;--gn:#6fd38c;--gnb:#173222}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;line-height:1.6}
+header{padding:14px 16px;background:var(--pr);color:var(--prt)}
+header h1{margin:0;font-size:18px}header p{margin:2px 0 0;font-size:12px;opacity:.85}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav button{flex:none;border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:8px 12px;border-radius:20px;font:inherit;font-size:14px;cursor:pointer}
+nav button.on{background:var(--pr);color:var(--prt);border-color:var(--pr)}
+.dot{display:inline-block;min-width:18px;padding:0 5px;margin-inline-start:5px;border-radius:9px;background:var(--rd);color:#fff;font-size:11px;text-align:center}
+main{padding:12px;max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:16px}.card p{margin:0;white-space:pre-wrap;word-break:break-word}
+.mu{color:var(--mu);font-size:12px}
+.tag{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;margin-inline-end:6px}
+.t-r{background:var(--rdb);color:var(--rd)}.t-a{background:var(--amb);color:var(--am)}.t-g{background:var(--gnb);color:var(--gn)}
+.btn{border:0;background:var(--pr);color:var(--prt);padding:10px 14px;border-radius:10px;font:inherit;cursor:pointer}
+.btn.sec{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}.btn.del{background:none;color:var(--rd);padding:2px 6px;font-size:13px}
+form{display:grid;gap:8px}
+label{font-size:13px;color:var(--mu);display:grid;gap:3px}
+input,textarea,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.new{border-color:var(--rd)}
+.banner{background:var(--amb);color:var(--am);padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:14px}
+.empty{text-align:center;color:var(--mu);padding:24px 0}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px 8px;font:inherit;color:var(--tx);cursor:pointer;font-weight:700}
+.tile .ic{font-size:34px}
+a.call{color:var(--pr);font-weight:700;text-decoration:none;font-size:18px;direction:ltr;unicode-bidi:plaintext}
+</style>
+</head>
+<body>
+<header><div class="row"><div><h1 id="h1"></h1><p id="h2"></p></div><button id="lg" class="btn sec" style="padding:6px 12px"></button></div></header>
+<nav id="nav"></nav>
+<div id="up" class="mu" style="text-align:center;padding:6px"></div>
+<main id="main"><div class="empty" id="ld"></div></main>
+<script>
+const TABS=[['home','🏠 الرئيسية'],['moves','🚗 التحركات'],['alerts','⚠️ التنبيهات'],['roads','🚧 الطرق'],['phones','📞 الطوارئ'],['instructions','📋 التعليمات'],['emergency','🆘 تعليمات الطوارئ']];
+const SCH={
+instructions:{add:'إضافة تعليمة',f:[['title','العنوان'],['body','النص','ta']]},
+emergency:{add:'إضافة تعليمة طوارئ',f:[['title','العنوان'],['body','النص','ta']]},
+alerts:{add:'إضافة تنبيه',f:[['title','العنوان'],['body','التفاصيل','ta']]},
+roads:{add:'إضافة طريق',f:[['road','اسم الطريق / المنطقة'],['status','الحالة','sel',['مغلق','يواجه مشاكل','مفتوح']],['date','التاريخ (اتركه فارغاً إن كان مستمراً)','date'],['note','ملاحظات']]},
+phones:{add:'إضافة رقم',f:[['name','الجهة (إسعاف، شرطة…)'],['num','الرقم','tel']]}};
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const KU={"🚗 التحركات": "🚗 جوڵە مەیدانییەکان", "⚠️ التنبيهات": "⚠️ ئاگادارکردنەوەکان", "🚧 الطرق": "🚧 ڕێگاکان", "📞 الطوارئ": "📞 فریاکەوتن", "📋 التعليمات": "📋 ڕێنماییەکان", "إضافة تعليمة": "زیادکردنی ڕێنمایی", "إضافة تنبيه": "زیادکردنی ئاگادارکردنەوە", "إضافة طريق": "زیادکردنی ڕێگا", "إضافة رقم": "زیادکردنی ژمارە", "العنوان": "ناونیشان", "النص": "دەق", "التفاصيل": "وردەکاری", "اسم الطريق / المنطقة": "ناوی ڕێگا / ناوچە", "الحالة": "دۆخ", "مغلق": "داخراو", "يواجه مشاكل": "کێشەی هەیە", "مفتوح": "کراوەیە", "ملاحظات": "تێبینی", "الجهة (إسعاف، شرطة…)": "لایەن (فریاکەوتن، پۆلیس…)", "الرقم": "ژمارە", "إلغاء": "هەڵوەشاندنەوە", "حفظ": "پاشەکەوتکردن", "حذف": "سڕینەوە", "هل تريد الحذف؟": "دەتەوێت بیسڕیتەوە؟", "تعذّر الحفظ: ": "پاشەکەوت نەکرا: ", "تعذّر الحذف": "نەسڕایەوە", "جارٍ التحميل…": "چاوەڕێبە…", "تعذّر الاتصال بقاعدة البيانات. افتح الصفحة من حسابك في Claude.": "پەیوەندی بە بنکەی داتاوە نەکرا. لە ئەکاونتی Claude ـەوە بیکەرەوە.", "لا توجد عناصر بعد.": "هیچ تۆمارێک نییە.", " تحرك جديد منذ آخر زيارة لك": " جوڵەی نوێ لە دوایین سەردانتەوە", "جديد": "نوێ", "＋ تسجيل تحرك ميداني": "＋ تۆمارکردنی جوڵەی مەیدانی", "لا توجد تحركات مسجّلة.": "هیچ جوڵەیەک تۆمار نەکراوە.", "القسم:": "بەش:", "الموظف:": "کارمەند:", "السائق:": "شوفێر:", "ملاحظات:": "تێبینی:", "الساعة": "کاتژمێر", "تاريخ الخروج": "بەرواری دەرچوون", "اليوم:": "ڕۆژ:", "ساعة الخروج": "کاتژمێری دەرچوون", "الوجهة (اسم المكان)": "مەبەست (ناوی شوێن)", "القسم": "بەش", "اسم موظف القسم": "ناوی کارمەندی بەش", "اسم السائق": "ناوی شوفێر", "إرسال إلى قسم السلامة": "ناردن بۆ بەشی سەلامەتی", "أدخل التاريخ والساعة والوجهة على الأقل": "لانیکەم بەروار و کات و مەبەست بنووسە", "ليس لديك صلاحية التسجيل: ": "مۆڵەتی تۆمارکردنت نییە: ", "🛡️ نظام السلامة – مكتب كركوك": "🛡️ سیستەمی سەلامەتی – ئۆفیسی کەرکووک", "منظمة حماية الأطفال – كوردستان": "ڕێکخراوی پاراستنی منداڵان – کوردستان", "عربي": "عەرەبی","عرض للقراءة فقط • آخر تحديث:":"تەنها بۆ بینین • دوایین نوێکردنەوە:","🏠 الرئيسية": "🏠 سەرەکی", "🆘 تعليمات الطوارئ": "🆘 ڕێنمایی فریاکەوتن", "التعليمات العامة": "ڕێنماییە گشتییەکان", "تعليمات الطوارئ": "ڕێنمایی فریاکەوتن", "اليوم": "ئەمڕۆ", "📞 أرقام الطوارئ": "📞 ژمارەکانی فریاکەوتن", "لا توجد أرقام طوارئ بعد": "هێشتا ژمارەی فریاکەوتن زیاد نەکراوە", "🚧 طرق اليوم": "🚧 ڕێگاکانی ئەمڕۆ", "🚗 تحركات اليوم": "🚗 جوڵەکانی ئەمڕۆ", "لا توجد إغلاقات أو مشاكل اليوم.": "ئەمڕۆ هیچ داخستن یان کێشەیەک نییە.", "لا توجد تحركات اليوم.": "ئەمڕۆ هیچ جوڵەیەک نییە.", "إضافة تعليمة طوارئ": "زیادکردنی ڕێنمایی فریاکەوتن", "التاريخ (اتركه فارغاً إن كان مستمراً)": "بەروار (بەتاڵی بهێڵەوە ئەگەر بەردەوامە)", "مستمر": "بەردەوام", "کوردی": "کوردی"};
+const DAYS_KU=['یەکشەممە','دووشەممە','سێشەممە','چوارشەممە','پێنجشەممە','هەینی','شەممە'];
+let lang=(function(){try{return localStorage.getItem('lang')||'ar'}catch(e){return 'ar'}})();
+const T=s=>(lang==='ku'&&KU[s])||s;
+let UPDATED='';
+let DATA={};
+const AD='٠١٢٣٤٥٦٧٨٩';const dig=x=>String(x||'').replace(/[٠-٩]/g,d=>AD.indexOf(d)).replace(/[^\d+]/g,'');
+let db=true,isAdmin=false,tab='home',data={},showForm=false,lastSeen=0,unsub=[];
+const $=s=>document.querySelector(s);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const k in(attrs||{})){if(k==='class')e.className=attrs[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),attrs[k]);else e.setAttribute(k,attrs[k])}kids.flat().forEach(c=>{if(c!=null)e.append(c.nodeType?c:document.createTextNode(typeof c==='string'?T(c):c))});return e}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function dayOf(d){const t=new Date(d+'T12:00:00');return isNaN(t)?'':(lang==='ku'?DAYS_KU:DAYS)[t.getDay()]}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function renderNav(){const n=$('#nav');n.replaceChildren(...TABS.map(([k,l])=>{
+ const b=h('button',{class:k===tab?'on':'',onclick:()=>{tab=k;showForm=false;if(k==='moves')markSeen();render()}},l);
+ if(k==='moves'&&isAdmin){const c=newMoves().length;if(c&&tab!=='moves')b.append(h('span',{class:'dot'},c))}
+ return b}))}
+function newMoves(){return(data.moves||[]).filter(m=>(m.ts||0)>lastSeen)}
+function markSeen(){const mx=Math.max(0,...(data.moves||[]).map(m=>m.ts||0));if(mx>lastSeen){lastSeen=mx;ls('seen',String(mx))}}
+function head(){const u=$('#up');if(u)u.textContent=T('عرض للقراءة فقط • آخر تحديث:')+' '+UPDATED;document.documentElement.lang=lang==='ku'?'ckb':'ar';$('#h1').textContent=T('🛡️ نظام السلامة – مكتب كركوك');$('#h2').textContent=T('منظمة حماية الأطفال – كوردستان');$('#lg').textContent=lang==='ku'?'عربي':'کوردی';document.title=$('#h1').textContent;const l=$('#ld');if(l)l.textContent=T('جارٍ التحميل…')}
+$('#lg').addEventListener('click',()=>{lang=lang==='ku'?'ar':'ku';ls('lang',lang);render()});
+function render(){head();renderNav();const m=$('#main');m.replaceChildren();
+ if(!db){m.append(h('div',{class:'empty'},'تعذّر الاتصال بقاعدة البيانات. افتح الصفحة من حسابك في Claude.'));return}
+ tab==='home'?renderHome(m):tab==='moves'?renderMoves(m):renderList(m,tab)}
+function phoneLink(it){const n=dig(it.num);return h('div',{class:'row',style:'padding:4px 0'},h('b',null,it.name||''),h('a',{class:'call',href:'tel:'+n},it.num||''))}
+function renderHome(m){
+ const ph=h('div',{class:'card',style:'border:2px solid var(--rd)'},h('h3',{style:'color:var(--rd)'},'📞 أرقام الطوارئ'));
+ const P=data.phones||[];if(!P.length)ph.append(h('div',{class:'mu'},'لا توجد أرقام طوارئ بعد'));P.forEach(it=>ph.append(phoneLink(it)));m.append(ph);
+ m.append(h('div',{class:'grid2',style:'margin-bottom:10px'},
+  h('button',{class:'tile',onclick:()=>{tab='instructions';render()}},h('div',{class:'ic'},'📋'),'التعليمات العامة'),
+  h('button',{class:'tile',style:'border-color:var(--rd)',onclick:()=>{tab='emergency';render()}},h('div',{class:'ic'},'🆘'),'تعليمات الطوارئ')));
+ m.append(h('h3',{style:'margin:14px 2px 6px'},'📅 '+T('اليوم')+': '+dayOf(today())+' '+today()));
+ const R=(data.roads||[]).filter(r=>r.status!=='مفتوح'&&(!r.date||r.date===today()));
+ const rc=h('div',{class:'card'},h('b',null,'🚧 طرق اليوم'));
+ if(!R.length)rc.append(h('div',{class:'mu'},'لا توجد إغلاقات أو مشاكل اليوم.'));
+ R.forEach(r=>rc.append(h('div',{style:'padding:4px 0'},h('span',{class:'tag '+(r.status==='مغلق'?'t-r':'t-a')},r.status||''),r.road||'',r.note?h('div',{class:'mu'},r.note):null)));
+ m.append(rc);
+ const M=(data.moves||[]).filter(x=>x.date===today()).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+ const mc=h('div',{class:'card'},h('b',null,'🚗 تحركات اليوم'));
+ if(!M.length)mc.append(h('div',{class:'mu'},'لا توجد تحركات اليوم.'));
+ M.forEach(x=>mc.append(h('div',{style:'padding:6px 0;border-top:1px solid var(--bd)'},h('b',null,'📍 '+(x.dest||'')+' – '+(x.time||'')),h('div',{class:'mu'},[x.dept,x.staff,x.driver].filter(Boolean).join(' • ')),x.notes?h('div',{class:'mu'},x.notes):null)));
+ m.append(mc)}
+function renderList(m,k){const s=SCH[k],items=data[k]||[];
+ if(isAdmin){m.append(h('button',{class:'btn',style:'margin-bottom:10px',onclick:()=>{showForm=!showForm;render()}},showForm?'إلغاء':'＋ '+T(s.add)));if(showForm)m.append(formFor(k,s.f,()=>{showForm=false}))}
+ if(!items.length)m.append(h('div',{class:'empty'},'لا توجد عناصر بعد.'));
+ items.forEach(it=>{const c=h('div',{class:'card'});const top=h('div',{class:'row'});let body;
+  if(k==='roads'){const cls=it.status==='مغلق'?'t-r':it.status==='مفتوح'?'t-g':'t-a';body=h('div',null,h('span',{class:'tag '+cls},it.status||''),h('b',null,it.road||''),h('span',{class:'mu',style:'margin-inline-start:6px'},it.date||'مستمر'),it.note?h('p',{class:'mu'},it.note):null)}
+  else if(k==='phones'){const n=dig(it.num);body=h('div',null,h('b',null,it.name||''),h('div',null,h('a',{class:'call',href:'tel:'+n},it.num||'')))}
+  else body=h('div',null,h('h3',null,it.title||''),h('p',null,it.body||''),h('div',{class:'mu'},fmtTs(it.ts)));
+  top.append(body);if(isAdmin)top.append(h('button',{class:'btn del',onclick:()=>del(k,it.id)},'حذف'));c.append(top);m.append(c)})}
+function fmtTs(t){return t?new Date(t).toLocaleString(lang==='ku'?'ckb-IQ':'ar-IQ',{dateStyle:'medium',timeStyle:'short'}):''}
+function formFor(k,fields,done){const f=h('form',{class:'card'});const els={};
+ fields.forEach(([key,lab,type,opts])=>{let el;
+  if(type==='ta')el=h('textarea',{rows:'4'});else if(type==='sel')el=h('select',null,opts.map(o=>h('option',{value:o},o)));else el=type==='date'?h('input',{type:'date',value:today()}):h('input',{type:type==='tel'?'tel':'text'});
+  els[key]=el;f.append(h('label',null,lab,el))});
+ f.append(h('button',{class:'btn',type:'button',onclick:async()=>{const d={ts:Date.now()};let ok=false;
+  for(const key in els){d[key]=els[key].value.trim();if(d[key])ok=true}if(!ok)return;
+  try{await db.collection(k).add(d);done();render()}catch(e){alert(T('تعذّر الحفظ: ')+(e.message||e.code))}}},'حفظ'));return f}
+async function del(k,id){if(!confirm(T('هل تريد الحذف؟')))return;try{await db.collection(k).doc(id).delete()}catch(e){alert(T('تعذّر الحذف'))}}
+function renderMoves(m){
+ const nm=newMoves();if(isAdmin&&nm.length)m.append(h('div',{class:'banner'},'🔔 '+nm.length+T(' تحرك جديد منذ آخر زيارة لك')));
+  const items=data.moves||[];if(!items.length)m.append(h('div',{class:'empty'},'لا توجد تحركات مسجّلة.'));
+ items.forEach(it=>{const isNew=(it.ts||0)>lastSeenAtOpen;
+  const c=h('div',{class:'card'+(isNew&&isAdmin?' new':'')});
+  c.append(h('div',{class:'row'},h('div',null,h('b',null,'📍 '+(it.dest||'')),isNew&&isAdmin?h('span',{class:'tag t-r',style:'margin-inline-start:6px'},'جديد'):null),isAdmin?h('button',{class:'btn del',onclick:()=>del('moves',it.id)},'حذف'):null));
+  c.append(h('div',{class:'mu'},[dayOf(it.date),it.date,T('الساعة')+' '+(it.time||'')].filter(Boolean).join(' • ')));
+  c.append(h('p',null,T('القسم:')+' '+(it.dept||'-')+'\n'+T('الموظف:')+' '+(it.staff||'-')+'\n'+T('السائق:')+' '+(it.driver||'-')));
+  if(it.notes)c.append(h('p',{class:'mu'},T('ملاحظات:')+' '+it.notes));m.append(c)})}
+function moveForm(){const f=h('form',{class:'card'});const E={};
+ const mk=(k,l,el)=>{E[k]=el;f.append(h('label',null,l,el));return el};
+ const dt=h('input',{type:'date',value:today()}),day=h('div',{class:'mu'},T('اليوم:')+' '+dayOf(today()));
+ dt.addEventListener('input',()=>{day.textContent=T('اليوم:')+' '+dayOf(dt.value)});
+ E.date=dt;f.append(h('label',null,'تاريخ الخروج',dt),day);
+ mk('time','ساعة الخروج',h('input',{type:'time'}));
+ mk('dest','الوجهة (اسم المكان)',h('input',{type:'text'}));
+ mk('dept','القسم',h('input',{type:'text'}));
+ mk('staff','اسم موظف القسم',h('input',{type:'text'}));
+ mk('driver','اسم السائق',h('input',{type:'text'}));
+ mk('notes','ملاحظات',h('textarea',{rows:'3'}));
+ f.append(h('button',{class:'btn',type:'button',onclick:async()=>{
+  const d={ts:Date.now()};for(const k in E)d[k]=E[k].value.trim();d.day=dayOf(d.date);
+  if(!d.dest||!d.date||!d.time){alert(T('أدخل التاريخ والساعة والوجهة على الأقل'));return}
+  try{await db.collection('moves').add(d);showForm=false;lastSeenAtOpen=lastSeen;render()}catch(e){alert(T('ليس لديك صلاحية التسجيل: ')+(e.message||e.code))}}},'إرسال إلى قسم السلامة'));return f}
+let lastSeenAtOpen=0;
+function sub(k){const q=db.collection(k).orderBy(k==='moves'?'date':'ts','desc');
+ unsub.push(q.onSnapshot(s=>{data[k]=s.docs.map(d=>Object.assign({id:d.id},d.data()));
+  if(k==='moves'&&tab==='moves'&&isAdmin&&!window._seenDone){window._seenDone=1}
+  render()},e=>{console.error(k,e)}))}
+fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{DATA=d;UPDATED=d.updated||'';['phones','instructions','emergency','alerts','roads','moves'].forEach(k=>{data[k]=d[k]||[]});render()}).catch(()=>{$('#main').textContent='تعذّر تحميل البيانات (data.json)'});
+
+</script>
+</body>
+</html>
